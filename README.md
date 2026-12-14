@@ -9,7 +9,7 @@ Il progetto applica un algoritmo di clustering non supervisionato a un dataset d
 
 La domanda di partenza è se il solo rendimento dei primi due semestri, cioè il numero di unità curricolari approvate e il voto medio, basti a far emergere gruppi di studenti con percorsi simili. I gruppi trovati dal modello vengono poi confrontati con l'esito finale (`Target`: abbandono, in corso, laureato), che **non** entra nell'input del clustering: i cluster sono etichette assegnate dal modello, non classi reali.
 
-Il lavoro mette in parallelo due piani. Il primo è analitico: scelta delle variabili, standardizzazione, scelta del numero di cluster, profili dei gruppi. Il secondo è percettivo: le scelte di visualizzazione seguono i principi della Gestalt illustrati a lezione (similarità, prossimità, racchiusura, connessione, buona forma), e il modo in cui gli algoritmi raggruppano i dati viene letto come modello della percezione umana.
+Il lavoro mette in parallelo due piani. Il primo è analitico: scelta delle variabili, standardizzazione, scelta del numero di cluster, profili dei gruppi. Il secondo è percettivo: le scelte di visualizzazione seguono i principi della Gestalt (similarità, prossimità, racchiusura, connessione, buona forma).
 
 ## Numeri chiave
 
@@ -55,8 +55,6 @@ Questa sezione verrà completata con i risultati del clustering. Al momento sono
     └── relazione.docx
 ```
 
-Nota: `scripts/` è una cartella di moduli, non un pacchetto Python, quindi non contiene `__init__.py`. Il notebook aggiunge la cartella al percorso di import e usa `from data_prep import ...`.
-
 ## Dataset
 
 - **Nome:** Predict Students' Dropout and Academic Success
@@ -81,7 +79,7 @@ Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021). Predict St
 - È **locale e datato**: una sola università e una sola coorte di studenti, quindi i risultati non si generalizzano automaticamente ad altri atenei o ad altri anni.
 - Alcune variabili sono **codici-etichetta** (`Course`, `Application mode`, `Marital status`, le professioni e le qualifiche dei genitori) e non hanno un ordine numerico naturale: non vanno usate in un calcolo di distanza. Nel dataset il numero di codici distinti resta ampio (17 corsi e 18 modalità di iscrizione), quindi raggrupparli in poche categorie richiederebbe un lavoro a parte.
 
-**Come sono stati controllati.** Prima di qualsiasi analisi abbiamo fatto, nel notebook, questi controlli:
+**Come sono stati controllati.** Prima di qualsiasi analisi sono stati svolti questi controlli:
 
 1. **Integrità dell'intestazione:** separatore `;`, carattere nascosto (BOM) all'inizio del file, un tab finale su `Daytime/evening attendance` e il refuso `Nacionality` corretto in `Nationality`. I controlli sono in `scripts/data_prep.py`.
 2. **Valori mancanti e righe duplicate:** 0 e 0 su 4.424 righe e 37 colonne.
@@ -110,17 +108,14 @@ pip install -r requirements.txt
 jupyter notebook analisi_dropout_clustering.ipynb
 ```
 
-Nel notebook: *Kernel → Restart & Run All*. Il notebook importa le funzioni da `scripts/` aggiungendo quella cartella al percorso di import, quindi va lanciato dalla radice della repository.
-
-Per rigenerare da zero le tabelle e le figure citate nelle sezioni 1-5 bastano le prime celle del notebook. Le figure vengono salvate in `images/` e i risultati tabellari in `outputs/`.
 
 ## Limiti
 
 - **Nessuna conclusione causale.** Il dataset è osservazionale: i gruppi descrivono somiglianze, non cause dell'abbandono.
 - **Il voto 0 è un'assenza, non un voto.** Mescolarlo con i voti veri falsa medie, mediane e distanze; il progetto lo dichiara e lo verifica, ma il problema resta.
-- **Le classi di `Target` sono sbilanciate** (49,9% / 32,1% / 17,9%), quindi un confronto con i cluster va letto tenendo conto delle dimensioni.
+- **Le classi di `Target` sono sbilanciate** (49,9% / 32,1% / 17,9%), quindi il confronto con i cluster va letto tenendo conto delle dimensioni.
 - **Il rendimento dei primi due semestri descrive solo una parte del percorso.** Fattori personali, economici e didattici non sono nel dataset.
-- **Un solo ateneo e una sola coorte:** i risultati non si generalizzano senza verifica su altri dati.
+- **Un solo ateneo e una sola coorte:** i risultati non si generalizzano senza verifica su altri dati di altre università.
 - **I cluster sono etichette del modello**, non categorie reali: cambiano con la scelta delle variabili, della standardizzazione e dei parametri.
 
 ## Fonti
