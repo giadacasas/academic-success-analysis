@@ -21,7 +21,7 @@ NOMINAL = [  # codici-etichetta: NON hanno senso in una distanza
     "Nationality", "Mother's qualification", "Father's qualification",
     "Mother's occupation", "Father's occupation",
 ]
-ORDINAL = ["Application order"]  # 0 = prima scelta ... 9 = ultima
+ORDINAL = ["Application order"]  # 0 = prima scelta ... 9 = ultima (nel CSV osservati 0-6 e 9)
 GRADES = [
     "Previous qualification (grade)", "Admission grade",
     "Curricular units 1st sem (grade)", "Curricular units 2nd sem (grade)",
