@@ -5,7 +5,7 @@ Progetto per il corso **Principi e Modelli della Percezione**.
 
 ## Obiettivo
 
-Il progetto applica un algoritmo di clustering non supervisionato a un dataset di studenti universitari, seguendo gli algoritmi presentati a lezione: **K-Means** come metodo partizionale, con **Mean-Shift** come metodo basato sulla densità.
+Il progetto applica un algoritmo di clustering non supervisionato a un dataset di studenti universitari, seguendo gli algoritmi: **K-Means** come metodo partizionale, con **Mean-Shift** come metodo basato sulla densità.
 
 La domanda di partenza è se il solo rendimento dei primi due semestri, cioè il numero di unità curricolari approvate e il voto medio, basti a far emergere gruppi di studenti con percorsi simili. I gruppi trovati dal modello vengono poi confrontati con l'esito finale (`Target`: abbandono, in corso, laureato), che **non** entra nell'input del clustering: i cluster sono etichette assegnate dal modello, non classi reali.
 
@@ -24,13 +24,15 @@ Il lavoro mette in parallelo due piani. Il primo è analitico: scelta delle vari
 | Quota di 0 nel voto del 1° e 2° semestre | 16,2% e 19,7% |
 | Separazione del voto 0 dalla media degli altri | 2,62 e 2,44 unità standardizzate |
 
-## Risultati attesi
+## Risultati dell'analisi esplorativa
 
-Questa sezione verrà completata con i risultati del clustering. Al momento sono disponibili i risultati dell'analisi esplorativa dei dati (sezione 5 del notebook), che si possono riassumere così:
+I risultati del clustering verranno aggiunti dopo le sezioni 6-9 del notebook. Per ora sono disponibili quelli dell'analisi esplorativa (sezione 5), in sintesi:
 
-- I valori pari a 0 nel voto non sono voti bassi: coincidono esattamente con l'assenza di unità approvate. Tra chi ha almeno un'unità approvata il voto parte da circa 10. Si crea quindi un salto artificiale tra 0 e circa 10 che pesa sulla distanza.
-- Le classi di `Target` si differenziano soprattutto per la quota di studenti con 0 unità approvate (40,1% e 51,2% per gli abbandoni, 3,5% e 3,4% per i laureati), mentre sui soli voti validi l'abbandono e lo studente ancora in corso quasi coincidono (12,12 e 12,22 nel 1° semestre).
-- Il calo medio dei voti degli abbandoni tra 1° e 2° semestre (7,26 → 5,90) dipende in gran parte dall'aumento di chi passa a 0 unità approvate, non da voti più bassi tra chi sostiene esami.
+- Lo 0 nel voto coincide con 0 unità approvate (718 e 870 studenti nei due semestri): non è un voto basso e crea un salto tra 0 e circa 10 (sezioni 3.3 e 4.4).
+- Le classi di `Target` si distinguono soprattutto per la quota di studenti con 0 unità approvate (abbandoni 40,1% e 51,2%, laureati 3,5% e 3,4%); tra chi ha almeno un'unità approvata, abbandono e studenti ancora iscritti hanno voti quasi uguali (12,12 e 12,22 nel 1° semestre).
+- Il calo medio dei voti degli abbandoni tra 1° e 2° semestre (7,26 → 5,90) dipende quasi interamente dall'aumento di chi ha 0 unità approvate: tra chi ha almeno un'unità approvata la media resta stabile (12,12 → 12,08).
+
+Tabelle e grafici sono nella sezione 5 del notebook.
 
 ## Struttura della repository
 
@@ -38,28 +40,30 @@ Questa sezione verrà completata con i risultati del clustering. Al momento sono
 .
 ├── README.md
 ├── LICENSE                    # licenza del codice (MIT)
-├── requirements.txt           # solo le librerie davvero usate
+├── requirements.txt           # librerie usate dal progetto
 ├── .gitignore
 ├── analisi_dropout_clustering.ipynb   # notebook narrato, già eseguito
 ├── data/
 │   ├── raw/data.csv           # originale UCI, intatto
-│   └── processed/             # versione pulita e standardizzata
+│   └── processed/             # (previsto) dati elaborati
 ├── scripts/
 │   ├── data_prep.py           # lettura (sep ';', BOM, nomi), gruppi di variabili, maschere
-│   ├── clustering_utils.py    # K-Means / Mean-Shift, silhouette, profili
-│   └── plotting.py            # stile grafico coerente (Gestalt)
+│   ├── plotting.py            # stile grafico coerente (Gestalt)
+│   └── clustering_utils.py    # K-Means / Mean-Shift, silhouette, profili
 ├── images/                    # PNG dei grafici (usati anche nelle slide)
 ├── outputs/                   # tabelle dei risultati (profili cluster, metriche)
-└── docs/
+└── docs/                      
     ├── presentazione.pptx
     └── relazione.docx
 ```
+
 
 ## Dataset
 
 - **Nome:** Predict Students' Dropout and Academic Success
 - **Fonte:** UCI Machine Learning Repository, dataset n. 697
 - **Contenuto:** 4.424 studenti, 36 variabili più la variabile `Target`
+- **Origine:** Instituto Politécnico de Portalegre (Portogallo); studenti iscritti a 17 corsi undergraduate tra gli anni accademici 2008/09 e 2018/19
 - **Licenza dei dati:** CC BY 4.0
 - **File in questa repo:** `data/raw/data.csv`, copia non modificata del file originale
 
@@ -71,12 +75,14 @@ Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021). Predict St
 
 **Da dove vengono.** Il dataset è pubblicato sul repository UCI, che ne ospita anche la documentazione. Nel notebook viene letto dal file locale `data/raw/data.csv`, copia non modificata dell'originale.
 
-**Cosa descrive una riga.** Ogni riga è uno studente iscritto a un corso di laurea di primo livello, in una sola università e in un periodo limitato. Le variabili coprono il percorso precedente (`Previous qualification`, `Admission grade`), l'iscrizione (`Course`, `Application mode`, `Application order`, `Age at enrollment`), la condizione socioeconomica (`Scholarship holder`, `Debtor`, `Tuition fees up to date`), il rendimento nei due semestri (unità curricolari e voto medio) e tre indicatori macroeconomici uguali per tutti nello stesso periodo. La variabile `Target` è l'esito finale.
+**Cosa descrive una riga.** Ogni riga è uno studente iscritto a uno dei 17 corsi undergraduate dell'Instituto Politécnico de Portalegre, in anni accademici compresi tra il 2008/09 e il 2018/19. Le variabili coprono il percorso precedente (`Previous qualification`, `Admission grade`), l'iscrizione (`Course`, `Application mode`, `Application order`, `Age at enrollment`), la condizione socioeconomica (`Scholarship holder`, `Debtor`, `Tuition fees up to date`), il rendimento nei due semestri (unità curricolari e voto medio) e tre indicatori macroeconomici uguali per tutti nello stesso periodo. La variabile `Target` è l'esito finale (vedi sotto come è definito).
+
+**Come è definito `Target`.** Secondo l'articolo che descrive il dataset (Realinho et al., 2022), ogni studente è classificato in base alla sua situazione alla fine della durata normale del corso (3 anni, 4 per Infermieristica). *Dropout* include anche chi cambia corso o istituto, indipendentemente da quando avviene: non significa quindi sempre aver lasciato l'istruzione superiore. *Enrolled* (nelle figure "In corso") indica chi risulta ancora iscritto alla fine della durata normale; *Graduate* chi risulta laureato a quella data.
 
 **Quanto sono validi.** Il dataset è reale e documentato, ma ha tre limiti da dichiarare:
 
 - È **osservazionale**: descrive associazioni, non consente conclusioni causali.
-- È **locale e datato**: una sola università e una sola coorte di studenti, quindi i risultati non si generalizzano automaticamente ad altri atenei o ad altri anni.
+- È **locale e datato**: un solo istituto e studenti iscritti in anni accademici diversi (2008/09-2018/19), mescolati nello stesso dataset, quindi i risultati non si generalizzano automaticamente ad altri atenei o ad altri periodi.
 - Alcune variabili sono **codici-etichetta** (`Course`, `Application mode`, `Marital status`, le professioni e le qualifiche dei genitori) e non hanno un ordine numerico naturale: non vanno usate in un calcolo di distanza. Nel dataset il numero di codici distinti resta ampio (17 corsi e 18 modalità di iscrizione), quindi raggrupparli in poche categorie richiederebbe un lavoro a parte.
 
 **Come sono stati controllati.** Prima di qualsiasi analisi sono stati svolti questi controlli:
@@ -97,7 +103,7 @@ Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021). Predict St
 
 ## Come riprodurre
 
-Serve Python 3.13 e le librerie elencate in `requirements.txt`.
+Il notebook è stato eseguito con Python 3.15.3 (pandas 3.1.2, numpy 2.5.5). Le librerie usate sono elencate in `requirements.txt`.
 
 ```bash
 git clone <url-della-repo>
@@ -115,14 +121,15 @@ jupyter notebook analisi_dropout_clustering.ipynb
 - **Il voto 0 è un'assenza, non un voto.** Mescolarlo con i voti veri falsa medie, mediane e distanze; il progetto lo dichiara e lo verifica, ma il problema resta.
 - **Le classi di `Target` sono sbilanciate** (49,9% / 32,1% / 17,9%), quindi il confronto con i cluster va letto tenendo conto delle dimensioni.
 - **Il rendimento dei primi due semestri descrive solo una parte del percorso.** Fattori personali, economici e didattici non sono nel dataset.
-- **Un solo ateneo e una sola coorte:** i risultati non si generalizzano senza verifica su altri dati di altre università.
+- **Un solo istituto e iscritti tra il 2008/09 e il 2018/19:** i risultati non si generalizzano senza verifica su altri dati di altre università.
+- **`Target` ha una definizione specifica:** la classe è assegnata alla fine della durata normale del corso e *Dropout* include i cambi di corso o istituto, quindi "abbandono" non equivale sempre a "ha lasciato l'università".
 - **I cluster sono etichette del modello**, non categorie reali: cambiano con la scelta delle variabili, della standardizzazione e dei parametri.
 
 ## Fonti
 
 - Dataset: [Predict Students' Dropout and Academic Success](https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success), UCI Machine Learning Repository (CC BY 4.0).
 - Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021). *Predict Students' Dropout and Academic Success* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5MC89.
-- Materiali del corso *Principi e Modelli della Percezione*: dispense su K-Means e sul clustering, presentazione su Mean-Shift, materiali sui principi della Gestalt nella visualizzazione.
+- Articolo che descrive il dataset: Realinho, V., Machado, J., Baptista, L., & Martins, M. V. (2022). Predicting Student Dropout and Academic Success. *Data*, 7(11), 146. https://doi.org/10.3390/data7110146
 
 ## Licenze
 
