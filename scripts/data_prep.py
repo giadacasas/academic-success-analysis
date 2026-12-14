@@ -6,7 +6,12 @@ Lettura e pulizia di base del dataset UCI
 from pathlib import Path
 import pandas as pd
 
-RAW_PATH = Path("data/raw/data.csv")
+# Radice della repository (la cartella che contiene scripts/): i percorsi
+# non dipendono da dove viene lanciato il notebook.
+ROOT = Path(__file__).resolve().parents[1]
+RAW_PATH = ROOT / "data" / "raw" / "data.csv"
+IMAGES_DIR = ROOT / "images"
+OUTPUTS_DIR = ROOT / "outputs"
 
 # --- Gruppi di variabili (servono per scegliere cosa usare, e come trattarlo) ---
 TARGET = "Target"
@@ -34,6 +39,12 @@ UNITS = [  # conteggi di esami/unità, per semestre
 ]
 MACRO = ["Unemployment rate", "Inflation rate", "GDP"]  # uguali per tutti nello stesso periodo
 
+# Variabili scelte per il clustering (set A): unità approvate e voto, per semestre
+FEATURES_A = [
+    "Curricular units 1st sem (approved)", "Curricular units 1st sem (grade)",
+    "Curricular units 2nd sem (approved)", "Curricular units 2nd sem (grade)",
+]
+
 
 def load_data(path=RAW_PATH):
     """Legge il CSV sistemando i problemi tecnici del file originale."""
@@ -41,6 +52,21 @@ def load_data(path=RAW_PATH):
     df.columns = df.columns.str.strip()                      # toglie il tab nascosto
     df = df.rename(columns={"Nacionality": "Nationality"})   # refuso
     return df
+
+
+def mask_zero_approved(df, mode="both_sems"):
+    """Maschera degli studenti con 0 unità approvate.
+
+    mode="both_sems": 0 approvate in entrambi i semestri
+    mode="any_sem":   0 approvate in almeno un semestre
+    """
+    a1 = df["Curricular units 1st sem (approved)"] == 0
+    a2 = df["Curricular units 2nd sem (approved)"] == 0
+    if mode == "both_sems":
+        return a1 & a2
+    if mode == "any_sem":
+        return a1 | a2
+    raise ValueError("mode deve essere 'both_sems' o 'any_sem'")
 
 
 if __name__ == "__main__":
