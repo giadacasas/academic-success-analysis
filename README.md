@@ -32,7 +32,6 @@ I risultati del clustering verranno aggiunti dopo le sezioni 6-9 del notebook. P
 - Le classi di `Target` si distinguono soprattutto per la quota di studenti con 0 unità approvate (abbandoni 40,1% e 51,2%, laureati 3,5% e 3,4%); tra chi ha almeno un'unità approvata, abbandono e studenti ancora iscritti hanno voti quasi uguali (12,12 e 12,22 nel 1° semestre).
 - Il calo medio dei voti degli abbandoni tra 1° e 2° semestre (7,26 → 5,90) dipende quasi interamente dall'aumento di chi ha 0 unità approvate: tra chi ha almeno un'unità approvata la media resta stabile (12,12 → 12,08).
 
-Tabelle e grafici sono nella sezione 5 del notebook.
 
 ## Struttura della repository
 
@@ -45,16 +44,13 @@ Tabelle e grafici sono nella sezione 5 del notebook.
 ├── analisi_dropout_clustering.ipynb   # notebook narrato, già eseguito
 ├── data/
 │   ├── raw/data.csv           # originale UCI, intatto
-│   └── processed/             # (previsto) dati elaborati
 ├── scripts/
 │   ├── data_prep.py           # lettura (sep ';', BOM, nomi), gruppi di variabili, maschere
 │   ├── plotting.py            # stile grafico coerente (Gestalt)
 │   └── clustering_utils.py    # K-Means / Mean-Shift, silhouette, profili
-├── images/                    # PNG dei grafici (usati anche nelle slide)
-├── outputs/                   # tabelle dei risultati (profili cluster, metriche)
+├── images/                    # PNG dei grafici
 └── docs/                      
     ├── presentazione.pptx
-    └── relazione.docx
 ```
 
 
